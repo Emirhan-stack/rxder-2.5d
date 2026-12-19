@@ -262,7 +262,7 @@ class TrackSegment extends BodyComponent<RiderGame> {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.26
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.16);
 
     final coreLine = Paint()
@@ -270,7 +270,7 @@ class TrackSegment extends BodyComponent<RiderGame> {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.10
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeCap.round;
+      ..strokeJoin = StrokeJoin.round;
 
     canvas.drawPath(_trackPath, outerGlow);
     canvas.drawPath(_trackPath, midGlow);

@@ -73,9 +73,9 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
         _rearWheel.body.worldCenter,
         Vector2(0, 1),
       )
-      ..enableMotor = false
-      ..motorSpeed = 0.0
-      ..maxMotorTorque = _maxMotorTorque
+      ..enableMotor = true
+      ..motorSpeed = _driveMotorSpeed
+      ..maxMotorTorque = 0.0
       ..frequencyHz = 7.5
       ..dampingRatio = 0.75;
 
@@ -107,8 +107,7 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
     if (!isReady) return;
 
     if (!value) {
-      _rearJoint.setEnableMotor(false);
-      _rearJoint.setMotorSpeed(0.0);
+      _rearJoint.setMaxMotorTorque(0.0);
       if (!isGrounded) {
         _chassis.body.angularVelocity = 0.0;
       }
@@ -125,12 +124,9 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
     // 1. Motor torku (yerde) veya backflip açısal hızı (havada)
     if (_isAccelerating) {
       if (grounded) {
-        _rearJoint.setEnableMotor(true);
-        _rearJoint.setMotorSpeed(_driveMotorSpeed);
         _rearJoint.setMaxMotorTorque(_maxMotorTorque);
       } else {
-        _rearJoint.setEnableMotor(false);
-        _rearJoint.setMotorSpeed(0.0);
+        _rearJoint.setMaxMotorTorque(0.0);
         _chassis.body.angularVelocity = _backflipAngularVelocity;
       }
 
@@ -147,8 +143,7 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
         );
       }
     } else {
-      _rearJoint.setEnableMotor(false);
-      _rearJoint.setMotorSpeed(0.0);
+      _rearJoint.setMaxMotorTorque(0.0);
     }
 
     // 2. Havada geçen süre, flip algılama ve kusursuz iniş kontrolü
