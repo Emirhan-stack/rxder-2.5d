@@ -1,0 +1,54 @@
+=== DEĞİŞİKLİK GÜNLÜĞÜ (AUDIT LOG) ===
+Tarih: 2026-12-19 16:26
+Onay Durumu: Kullanıcı onayı ("yap") alındı.
+İşlem: Neon Rider (2D fizik tabanlı sonsuz motosiklet oyunu) proje dosyalarının oluşturulması.
+
+Oluşturulan Dosyalar:
+- pubspec.yaml : Proje meta verileri ve bağımlılıklar (flame: ^1.22.0, flame_forge2d: ^0.19.0, flutter_lints: ^5.0.0).
+- lib/main.dart : Uygulama giriş noktası (NeonRiderApp), yatay ekran kilidi, tam ekran immersiveSticky modu, GameWidget ve HUD / Game Over overlay bağlantıları.
+- lib/rider_game.dart : Ana Forge2DGame sınıfı (RiderGame), TapCallbacks girdi yönetimi, yumuşak kamera takibi, hıza göre dinamik zoom, mesafe/flip skoru yönetimi, triggerGameOver ve resetGame döngüsü.
+- lib/bike.dart : Motosiklet fiziği (BikeComponent, BikeChassis, BikeWheel), PolygonShape şasi, CircleShape kask ve tekerlekler, süspansiyonlu WheelJoint bağlantıları, zeminde arka tekerlek motor torku, havada backflip açısal hızı, 360° flip algılama, uçurum düşüş kontrolü ve neon Canvas çizimleri.
+- lib/track_generator.dart : ChainShape tabanlı prosedürel yol, tepe, sıçrama rampası ve boşluk üretici (TrackGenerator, TrackSegment), geride kalan parçaların temizlenmesi ve elektrik mavisi neon Canvas çizimleri.
+- lib/hud_overlay.dart : Skor, flip sayısı, en yüksek skor, flip bildirim mesajı (HudOverlay) ve tek dokunuşla yeniden başlatma destekli Game Over arayüzü (GameOverOverlay).
+- .github/workflows/build_apk.yml : Manuel tetiklemeli (workflow_dispatch) GitHub Actions APK derleme iş akışı (flutter create . --platforms=android --project-name neon_rider, pub get, build apk --release, artifact yükleme).
+- audit.txt : Bu değişiklik kayıt dosyası.
+
+------------------------------------------------------------
+Tarih: 2026-12-19 16:45
+Onay Durumu: Kullanıcı onayı alındı (asset üretimi ve oyun geliştirmeleri).
+İşlem: Görsel assetlerin üretilmesi ve Neon Rider v1.1 özelliklerinin eklenmesi.
+
+Oluşturulan Görsel Assetler:
+- assets/icon/app_icon.png : 1024x1024 minimalist neon pembe/turuncu motosiklet ve elektrik mavisi yay ikonu.
+- assets/images/bg_synthwave.png : 1344x756 yatay tekrarlanabilir koyu synthwave ufuk dağları ve siberpunk şehir silüeti (Parallax arka plan).
+- assets/images/logo.png : 1344x756 "NEON RIDER" neon tipografi ana menü banner logosu.
+
+Yeni Eklenen Kod Dosyaları:
+- lib/skins.dart : 5 adet açılabilir motor/kask skini kataloğu (Cyber Pink, Hyper Cyan, Solar Flare, Toxic Venom, Phantom X) ve ortak Canvas çizici (BikeArtRenderer).
+- lib/particles.dart : Egzoz izi, iniş/çarpışma kıvılcımları ve elmas toplama patlaması için NeonParticleLayer.
+- lib/collectibles.dart : Pist üzerinde toplanabilir dönen/parlayan NeonGem elmas bileşeni.
+
+Güncellenen Dosyalar:
+- pubspec.yaml : shared_preferences (^2.3.0), flutter_launcher_icons (^0.14.4), assets/ tanımları ve Android uygulama ikonu yapılandırması eklendi.
+- .github/workflows/build_apk.yml : "dart run flutter_launcher_icons" adımı eklendi.
+- lib/main.dart : Menu, Garage, HUD, Pause ve Game Over overlay kayıtları güncellendi.
+- lib/rider_game.dart : SharedPreferences kalıcı kayıt (Best Score, Elmas, Açılan/Seçili Skin), camera.backdrop Parallax entegrasyonu, ekran sarsıntısı (screen shake), Perfect Landing bonusu, Double Flip kombosu, Pause ve Garaj akışları eklendi.
+- lib/bike.dart : Seçili BikeSkin ile çizim, gazda egzoz parçacıkları, tekerlek iniş/kask çarpışma kıvılcımları ve kusursuz iniş (Perfect Landing) hız/puan bonusu eklendi.
+- lib/track_generator.dart : Tepeler, sıçrama boşlukları ve düzlüklere NeonGem elmas üretimi eklendi.
+- lib/hud_overlay.dart : Ana Menü (logo.png ile), Garaj (canlı Canvas skin önizleme kartları ve satın alma/seçme), Pause ekranı ve güncellenmiş HUD / Game Over arayüzleri eklendi.
+
+------------------------------------------------------------
+Tarih: 2026-12-19 18:33
+Onay Durumu: Kullanıcı talebi ("icon u değiştirmemiz lazım bu tarz bişey yapsak mesela").
+İşlem: Uygulama ikonunun 3D parlak mobil mağaza tarzı tasarımla yenilenmesi.
+
+Güncellenen Dosyalar:
+- assets/icon/app_icon.png : Eski düz minimalist ikon, kullanıcının paylaştığı referans stile uygun 1024x1024 tam kenar (full-bleed) 3D parlak "NEON RIDER" tipografili, neon rampa üzerinde tek teker (wheelie) yapan motorcu tasarımlı yeni ikon ile değiştirildi.
+
+------------------------------------------------------------
+Tarih: 2026-12-19 18:35
+Onay Durumu: Kullanıcı geri bildirimi ("çok kötü be kanka valla rezalet bence") üzerine ikon iyileştirmesi.
+İşlem: Uygulama ikonunun çok daha canlı, büyük tipografili ve dolgun 3D arcade stiliyle yenilenmesi.
+
+Güncellenen Dosyalar:
+- assets/icon/app_icon.png : FUSION 2048 referansındaki parlak mobil oyun ikonu estetiğine uygun, büyük 3D "NEON RIDER" yazılı, elektrik mavisi/pembe çerçeve ışıklı ve yakın çekim neon motorlu 1024x1024 yeni PNG ikon ile güncellendi.
