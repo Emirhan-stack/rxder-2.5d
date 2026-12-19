@@ -29,17 +29,26 @@ class TrackGenerator extends Component with HasGameReference<RiderGame> {
   Future<void> onLoad() async {
     await super.onLoad();
 
-    await _spawnSegment([
+    // Başlangıç pisti: düz başlangıç + yumuşak tepe + ilk sıçrama rampası tek parça
+    final initialPoints = <Vector2>[
       Vector2(-12.0, 0.0),
       Vector2(0.0, 0.0),
-      Vector2(18.0, 0.0),
-      Vector2(30.0, 0.0),
-    ]);
-    _cursorX = 30.0;
+      Vector2(24.0, 0.0),
+    ];
+    _cursorX = 24.0;
     _cursorY = 0.0;
 
-    while (_cursorX < 120.0) {
-      await _generateNextPiece();
+    _appendSmoothHill(initialPoints);
+    final takeoff = _appendTakeoffRamp(initialPoints);
+    _spawnSegment(initialPoints);
+
+    final gapWidth = 6.5;
+    _spawnGem(Vector2(takeoff.x + gapWidth * 0.5, takeoff.y - 2.2));
+    _cursorX += gapWidth;
+    _cursorY = takeoff.y + 1.8;
+
+    while (_cursorX < 140.0) {
+      _generateNextChunk();
     }
   }
 
@@ -50,8 +59,8 @@ class TrackGenerator extends Component with HasGameReference<RiderGame> {
 
     final bikeX = game.bike.chassisPosition.x;
 
-    while (_cursorX < bikeX + 95.0) {
-      _generateNextPiece();
+    while (_cursorX < bikeX + 115.0) {
+      _generateNextChunk();
     }
 
     while (_segments.isNotEmpty && _segments.first.endX < bikeX - 45.0) {
@@ -60,48 +69,52 @@ class TrackGenerator extends Component with HasGameReference<RiderGame> {
     }
   }
 
-  Future<void> _generateNextPiece() async {
-    final pattern = _random.nextInt(4);
-    switch (pattern) {
-      case 0:
-        await _buildSmoothHill();
-        break;
-      case 1:
-        await _buildJumpRampWithGap();
-        break;
-      case 2:
-        await _buildDoubleRoller();
-        break;
-      default:
-        await _buildFlatBoostSection();
-        break;
-    }
-  }
-
-  Future<void> _buildFlatBoostSection() async {
-    final length = 14.0 + _random.nextDouble() * 10.0;
-    final startX = _cursorX;
-    final points = <Vector2>[
-      Vector2(startX, _cursorY),
-      Vector2(startX + length * 0.5, _cursorY),
-      Vector2(startX + length, _cursorY),
-    ];
-    _cursorX += length;
-    await _spawnSegment(points);
-
-    if (_random.nextDouble() < 0.6) {
-      await _spawnGem(Vector2(startX + length * 0.5, _cursorY - 1.5));
-    }
-  }
-
-  Future<void> _buildSmoothHill() async {
-    final length = 22.0 + _random.nextDouble() * 12.0;
-    final height = 2.8 + _random.nextDouble() * 3.0;
-    const steps = 14;
-    final startX = _cursorX;
-
+  /// Her parçada ek yerlerinde takılma (ghost collision) olmaması için
+  /// inişten bir sonraki sıçrama boşluğuna kadar tüm pisti tek ChainShape olarak üretir.
+  void _generateNextChunk() {
     final points = <Vector2>[];
-    for (var i = 0; i <= steps; i++) {
+    _appendLandingSlope(points, _cursorY);
+
+    final featureCount = 1 + _random.nextInt(2);
+    for (var i = 0; i < featureCount; i++) {
+      final pattern = _random.nextInt(3);
+      if (pattern == 0) {
+        _appendFlatSection(points);
+      } else if (pattern == 1) {
+        _appendSmoothHill(points);
+      } else {
+        _appendDoubleRoller(points);
+      }
+    }
+
+    final takeoff = _appendTakeoffRamp(points);
+    _spawnSegment(points);
+
+    final gapWidth = 6.5 + _random.nextDouble() * 3.5;
+    _spawnGem(Vector2(takeoff.x + gapWidth * 0.5, takeoff.y - 2.2));
+    _cursorX += gapWidth;
+    _cursorY = takeoff.y + 1.8;
+  }
+
+  void _appendFlatSection(List<Vector2> points) {
+    final length = 12.0 + _random.nextDouble() * 8.0;
+    final startX = _cursorX;
+    points.add(Vector2(startX + length * 0.5, _cursorY));
+    points.add(Vector2(startX + length, _cursorY));
+    _cursorX += length;
+
+    if (_random.nextDouble() < 0.65) {
+      _spawnGem(Vector2(startX + length * 0.5, _cursorY - 1.5));
+    }
+  }
+
+  void _appendSmoothHill(List<Vector2> points) {
+    final length = 22.0 + _random.nextDouble() * 10.0;
+    final height = 2.4 + _random.nextDouble() * 2.2;
+    const steps = 16;
+    final startX = _cursorX;
+
+    for (var i = 1; i <= steps; i++) {
       final t = i / steps;
       final x = startX + t * length;
       final y = _cursorY - math.sin(t * math.pi) * height;
@@ -109,65 +122,16 @@ class TrackGenerator extends Component with HasGameReference<RiderGame> {
     }
 
     _cursorX += length;
-    await _spawnSegment(points);
-
-    await _spawnGem(Vector2(startX + length * 0.5, _cursorY - height - 1.6));
+    _spawnGem(Vector2(startX + length * 0.5, _cursorY - height - 1.6));
   }
 
-  Future<void> _buildJumpRampWithGap() async {
-    final rampLength = 12.0 + _random.nextDouble() * 4.0;
-    final rampHeight = 4.2 + _random.nextDouble() * 2.2;
-    const rampSteps = 10;
-
-    final rampPoints = <Vector2>[];
-    for (var i = 0; i <= rampSteps; i++) {
-      final t = i / rampSteps;
-      final x = _cursorX + t * rampLength;
-      final y = _cursorY - (t * t) * rampHeight;
-      rampPoints.add(Vector2(x, y));
-    }
-
-    final takeoffX = _cursorX + rampLength;
-    final takeoffY = _cursorY - rampHeight;
-    _cursorX = takeoffX;
-    await _spawnSegment(rampPoints);
-
-    final gapWidth = 9.0 + _random.nextDouble() * 5.0;
-
-    // Havada süzülen ödül elması
-    await _spawnGem(
-      Vector2(takeoffX + gapWidth * 0.5, takeoffY - 2.6),
-    );
-
-    _cursorX += gapWidth;
-
-    final landingStartY = takeoffY + 2.5;
-    final landingLength = 16.0 + _random.nextDouble() * 6.0;
-    const landingDrop = 3.2;
-    const landingSteps = 10;
-
-    final landingPoints = <Vector2>[];
-    for (var i = 0; i <= landingSteps; i++) {
-      final t = i / landingSteps;
-      final x = _cursorX + t * landingLength;
-      final ease = (1 - math.cos(t * math.pi)) * 0.5;
-      final y = landingStartY + ease * landingDrop;
-      landingPoints.add(Vector2(x, y));
-    }
-
-    _cursorX += landingLength;
-    _cursorY = landingStartY + landingDrop;
-    await _spawnSegment(landingPoints);
-  }
-
-  Future<void> _buildDoubleRoller() async {
-    final length = 28.0 + _random.nextDouble() * 8.0;
-    final amp = 2.0 + _random.nextDouble() * 1.4;
-    const steps = 18;
+  void _appendDoubleRoller(List<Vector2> points) {
+    final length = 26.0 + _random.nextDouble() * 8.0;
+    final amp = 1.6 + _random.nextDouble() * 1.1;
+    const steps = 20;
     final startX = _cursorX;
 
-    final points = <Vector2>[];
-    for (var i = 0; i <= steps; i++) {
+    for (var i = 1; i <= steps; i++) {
       final t = i / steps;
       final x = startX + t * length;
       final y = _cursorY - math.sin(t * 2 * math.pi).abs() * amp;
@@ -175,20 +139,53 @@ class TrackGenerator extends Component with HasGameReference<RiderGame> {
     }
 
     _cursorX += length;
-    await _spawnSegment(points);
-
-    await _spawnGem(Vector2(startX + length * 0.25, _cursorY - amp - 1.5));
-    await _spawnGem(Vector2(startX + length * 0.75, _cursorY - amp - 1.5));
+    _spawnGem(Vector2(startX + length * 0.25, _cursorY - amp - 1.5));
+    _spawnGem(Vector2(startX + length * 0.75, _cursorY - amp - 1.5));
   }
 
-  Future<void> _spawnSegment(List<Vector2> points) async {
+  Vector2 _appendTakeoffRamp(List<Vector2> points) {
+    final rampLength = 13.0 + _random.nextDouble() * 4.0;
+    final rampHeight = 2.8 + _random.nextDouble() * 1.4;
+    const rampSteps = 12;
+    final startX = _cursorX;
+
+    for (var i = 1; i <= rampSteps; i++) {
+      final t = i / rampSteps;
+      final x = startX + t * rampLength;
+      final y = _cursorY - (t * t) * rampHeight;
+      points.add(Vector2(x, y));
+    }
+
+    _cursorX += rampLength;
+    _cursorY -= rampHeight;
+    return Vector2(_cursorX, _cursorY);
+  }
+
+  void _appendLandingSlope(List<Vector2> points, double startY) {
+    final landingLength = 16.0 + _random.nextDouble() * 5.0;
+    const landingDrop = 2.6;
+    const landingSteps = 12;
+
+    for (var i = 0; i <= landingSteps; i++) {
+      final t = i / landingSteps;
+      final x = _cursorX + t * landingLength;
+      final ease = (1 - math.cos(t * math.pi)) * 0.5;
+      final y = startY + ease * landingDrop;
+      points.add(Vector2(x, y));
+    }
+
+    _cursorX += landingLength;
+    _cursorY = startY + landingDrop;
+  }
+
+  void _spawnSegment(List<Vector2> points) {
     final segment = TrackSegment(points: points);
     _segments.add(segment);
-    await game.world.add(segment);
+    game.world.add(segment);
   }
 
-  Future<void> _spawnGem(Vector2 pos) async {
-    await game.world.add(NeonGem(worldPos: pos));
+  void _spawnGem(Vector2 pos) {
+    game.world.add(NeonGem(worldPos: pos));
   }
 
   @override
@@ -233,7 +230,7 @@ class TrackSegment extends BodyComponent<RiderGame> {
     final fixtureDef = FixtureDef(
       chainShape,
       friction: 0.95,
-      restitution: 0.05,
+      restitution: 0.02,
     );
 
     final bodyDef = BodyDef(

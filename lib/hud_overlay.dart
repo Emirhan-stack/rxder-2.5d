@@ -310,12 +310,12 @@ class _BikePreviewPainter extends CustomPainter {
 
     // Arka ve ön tekerlek
     canvas.save();
-    canvas.translate(-1.15, 0.72);
+    canvas.translate(-1.20, 0.72);
     BikeArtRenderer.paintWheel(canvas, skin, 0.52);
     canvas.restore();
 
     canvas.save();
-    canvas.translate(1.15, 0.72);
+    canvas.translate(1.20, 0.72);
     BikeArtRenderer.paintWheel(canvas, skin, 0.52);
     canvas.restore();
 

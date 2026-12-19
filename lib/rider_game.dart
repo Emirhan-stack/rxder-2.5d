@@ -14,7 +14,7 @@ import 'skins.dart';
 import 'track_generator.dart';
 
 class RiderGame extends Forge2DGame with TapCallbacks {
-  RiderGame() : super(gravity: Vector2(0, 28));
+  RiderGame() : super(gravity: Vector2(0, 15.0));
 
   static const String menuOverlayId = 'menu';
   static const String garageOverlayId = 'garage';
@@ -75,7 +75,7 @@ class RiderGame extends Forge2DGame with TapCallbacks {
     await _loadPersistence();
     await _loadBackdrop();
 
-    camera.viewfinder.zoom = 16.0;
+    camera.viewfinder.zoom = 13.5;
     await _startSession();
   }
 
@@ -133,15 +133,15 @@ class RiderGame extends Forge2DGame with TapCallbacks {
     trackGenerator = TrackGenerator();
     particleLayer = NeonParticleLayer();
     bike = BikeComponent(
-      startPosition: Vector2(4, -2.5),
+      startPosition: Vector2(4, -1.30),
       skin: currentSkin,
     );
 
     await world.addAll([trackGenerator, particleLayer, bike]);
 
-    _cameraTarget = Vector2(10, -3.5);
+    _cameraTarget = Vector2(10, -2.5);
     camera.viewfinder.position = _cameraTarget.clone();
-    camera.viewfinder.zoom = 16.0;
+    camera.viewfinder.zoom = 13.5;
   }
 
   @override
@@ -182,9 +182,9 @@ class RiderGame extends Forge2DGame with TapCallbacks {
 
     // Kamera yumuşak takip + hıza göre dinamik zoom
     final speed = bikeVel.length;
-    final lookAheadX = (speed * 0.28).clamp(5.0, 12.0);
-    final desiredPos = Vector2(bikePos.x + lookAheadX, bikePos.y - 1.5);
-    final smoothFactor = (dt * 6.0).clamp(0.0, 1.0);
+    final lookAheadX = (speed * 0.34).clamp(6.0, 14.0);
+    final desiredPos = Vector2(bikePos.x + lookAheadX, bikePos.y - 1.2);
+    final smoothFactor = (dt * 6.5).clamp(0.0, 1.0);
     _cameraTarget.lerp(desiredPos, smoothFactor);
 
     final camPos = _cameraTarget.clone();
@@ -197,10 +197,10 @@ class RiderGame extends Forge2DGame with TapCallbacks {
     }
     camera.viewfinder.position = camPos;
 
-    final targetZoom = (16.5 - speed * 0.16).clamp(10.5, 16.5);
+    final targetZoom = (14.0 - speed * 0.14).clamp(9.8, 13.8);
     camera.viewfinder.zoom =
         lerpDouble(camera.viewfinder.zoom, targetZoom, (dt * 3.0).clamp(0.0, 1.0)) ??
-            14.0;
+            12.0;
   }
 
   void _updateTotalScore() {

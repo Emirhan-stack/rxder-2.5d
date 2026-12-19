@@ -32,9 +32,9 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
   int _airFlips = 0;
   double _exhaustTimer = 0.0;
 
-  static const double _driveMotorSpeed = 35.0;
-  static const double _maxMotorTorque = 44.0;
-  static const double _backflipAngularVelocity = -5.9;
+  static const double _driveMotorSpeed = 48.0;
+  static const double _maxMotorTorque = 32.0;
+  static const double _backflipAngularVelocity = -5.2;
 
   bool get isReady => _isReady && _chassis.isMounted;
   bool get isGrounded => _rearWheel.isGrounded || _frontWheel.isGrounded;
@@ -54,12 +54,12 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
 
     _chassis = BikeChassis(initialPosition: startPosition, parentBike: this);
     _rearWheel = BikeWheel(
-      initialPosition: startPosition + Vector2(-1.15, 0.72),
+      initialPosition: startPosition + Vector2(-1.20, 0.72),
       isRear: true,
       parentBike: this,
     );
     _frontWheel = BikeWheel(
-      initialPosition: startPosition + Vector2(1.15, 0.72),
+      initialPosition: startPosition + Vector2(1.20, 0.72),
       isRear: false,
       parentBike: this,
     );
@@ -76,8 +76,8 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
       ..enableMotor = true
       ..motorSpeed = _driveMotorSpeed
       ..maxMotorTorque = 0.0
-      ..frequencyHz = 7.5
-      ..dampingRatio = 0.75;
+      ..frequencyHz = 11.5
+      ..dampingRatio = 0.85;
 
     final frontJointDef = WheelJointDef()
       ..initialize(
@@ -89,8 +89,8 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
       ..enableMotor = false
       ..motorSpeed = 0.0
       ..maxMotorTorque = 0.0
-      ..frequencyHz = 7.5
-      ..dampingRatio = 0.75;
+      ..frequencyHz = 11.5
+      ..dampingRatio = 0.85;
 
     _rearJoint = WheelJoint(rearJointDef);
     _frontJoint = WheelJoint(frontJointDef);
@@ -125,9 +125,22 @@ class BikeComponent extends Component with HasGameReference<RiderGame> {
     if (_isAccelerating) {
       if (grounded) {
         _rearJoint.setMaxMotorTorque(_maxMotorTorque);
+        // Tek tekerde aşırı arkaya devrilmeyi yumuşakça dizginle
+        if (_chassis.body.angularVelocity < -1.8) {
+          _chassis.body.angularVelocity = -1.8;
+        }
       } else {
         _rearJoint.setMaxMotorTorque(0.0);
-        _chassis.body.angularVelocity = _backflipAngularVelocity;
+        // Küçük tümsek sıçramalarında hemen taklaya geçmemek için kısa gecikme
+        if (_airTime > 0.10) {
+          final lerpT = (dt * 14.0).clamp(0.0, 1.0);
+          _chassis.body.angularVelocity = lerpDouble(
+                _chassis.body.angularVelocity,
+                _backflipAngularVelocity,
+                lerpT,
+              ) ??
+              _backflipAngularVelocity;
+        }
       }
 
       // Egzoz parçacık izi
@@ -215,7 +228,7 @@ class BikeChassis extends BodyComponent<RiderGame> with ContactCallbacks {
     final bodyDef = BodyDef(
       type: BodyType.dynamic,
       position: initialPosition,
-      angularDamping: 0.35,
+      angularDamping: 0.55,
       userData: this,
     );
 
@@ -223,17 +236,17 @@ class BikeChassis extends BodyComponent<RiderGame> with ContactCallbacks {
 
     final chassisShape = PolygonShape()
       ..set([
-        Vector2(-1.25, 0.25),
-        Vector2(1.25, 0.25),
-        Vector2(0.85, -0.35),
-        Vector2(-0.85, -0.35),
+        Vector2(-1.20, 0.02),
+        Vector2(1.20, 0.02),
+        Vector2(0.85, -0.45),
+        Vector2(-0.85, -0.45),
       ]);
 
     body.createFixture(
       FixtureDef(
         chassisShape,
-        density: 1.6,
-        friction: 0.4,
+        density: 2.0,
+        friction: 0.2,
         restitution: 0.05,
         filter: Filter()..groupIndex = -1,
       ),

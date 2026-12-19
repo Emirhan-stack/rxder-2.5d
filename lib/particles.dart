@@ -130,7 +130,7 @@ class NeonParticleLayer extends Component {
         _particles.removeAt(i);
         continue;
       }
-      p.vy += 28.0 * p.gravityScale * dt;
+      p.vy += 15.0 * p.gravityScale * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
     }
